@@ -25,6 +25,14 @@ describe('GamesComponent', () => {
     ]);
   });
 
+  it('splits the other games into rain games and big-number games, each with its own subtitle', () => {
+    const titles = Array.from(fixture.nativeElement.querySelectorAll('h2.review-path__title') as NodeListOf<HTMLElement>).map((title) => title.textContent!.trim());
+    expect(titles).toEqual(['🧠 Percorso tabelline', 'Pioggia di numeri', 'I numeri grandi']);
+    const subtitles = Array.from(fixture.nativeElement.querySelectorAll('.home__subtitle') as NodeListOf<HTMLElement>).map((subtitle) => subtitle.textContent!);
+    expect(subtitles[0]).toContain('tocchino terra');
+    expect(subtitles[1]).toContain('999 999');
+  });
+
   it('highlights the games of the review path and which ones are done', () => {
     expect(links('.review-path .skill-card--review')).toEqual(['/tabelline', '/griglia-a-buchi', '/fattore-mancante', '/battaglia-navale']);
     expect(fixture.nativeElement.querySelector('.skill-card--final').textContent).toContain('Mancano 4');

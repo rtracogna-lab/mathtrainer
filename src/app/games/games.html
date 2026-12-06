@@ -25,15 +25,17 @@
     </div>
   </section>
 
-  <h2 class="review-path__title">Altri giochi</h2>
-  <p class="home__subtitle">Prendi i numeri prima che tocchino terra!</p>
-  <div class="home__grid">
-    @for (game of games; track game.route) {
-      <a class="skill-card" [routerLink]="game.route">
-        <span class="skill-card__icon" aria-hidden="true">{{ game.symbol }}</span>
-        <h3 class="skill-card__title">{{ game.name }}</h3>
-        <p class="skill-card__description">{{ game.description }}</p>
-      </a>
-    }
-  </div>
+  @for (group of groups; track group.title) {
+    <h2 class="review-path__title">{{ group.title }}</h2>
+    <p class="home__subtitle">{{ group.subtitle }}</p>
+    <div class="home__grid">
+      @for (game of group.games; track game.route) {
+        <a class="skill-card" [routerLink]="game.route">
+          <span class="skill-card__icon" aria-hidden="true">{{ game.symbol }}</span>
+          <h3 class="skill-card__title">{{ game.name }}</h3>
+          <p class="skill-card__description">{{ game.description }}</p>
+        </a>
+      }
+    </div>
+  }
 </section>

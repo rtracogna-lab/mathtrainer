@@ -24,6 +24,6 @@ export class HomeComponent {
     { name: 'Sottrazione', description: 'Scopri quanto rimane', symbol: '-', route: '/sottrazione' },
     { name: 'Moltiplicazione', description: 'Raggruppa e calcola', symbol: '·', route: '/moltiplicazione' },
     { name: 'Divisione', description: 'Distribuisci in parti uguali', symbol: '÷', route: '/divisione' },
-    { name: 'Giochi', description: 'Il percorso tabelline con Battaglia navale e Ripasso finale, Pioggia di numeri e i giochi con il bersaglio', symbol: '🎮', route: '/giochi' },
+    { name: 'Giochi', description: 'Il percorso tabelline con Battaglia navale e Ripasso finale, Pioggia di numeri, i giochi con il bersaglio e i numeri grandi', symbol: '🎮', route: '/giochi' },
   ];
 }
