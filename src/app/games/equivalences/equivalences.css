@@ -1,0 +1,58 @@
+.eq-question {
+  margin: 0.5rem 0 1rem;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.eq-answer {
+  display: inline-block;
+  min-width: 3ch;
+  border-bottom: 3px solid #2b3a67;
+  color: #2b3a67;
+}
+
+.eq-answer--shake {
+  border-color: #c62828;
+  color: #c62828;
+  animation: shake 0.4s ease;
+}
+
+.eq-answer--solved {
+  border-color: #2e7d32;
+  color: #2e7d32;
+}
+
+.eq-table {
+  margin-bottom: 1rem;
+}
+
+.eq-table__cell {
+  display: grid;
+  place-items: center;
+  border-style: solid;
+  cursor: default;
+}
+
+.eq-table__cell--from {
+  background: #fff8e1;
+}
+
+.eq-table__head--target {
+  outline: 3px solid #f9a825;
+  outline-offset: -3px;
+}
+
+.eq-table__cell--read {
+  border-color: #a5d6a7;
+  background: #e3f4e4;
+  color: #2e7d32;
+}
+
+.eq-keypad {
+  margin-top: 0.5rem;
+}
+
+.eq-solved {
+  color: #2e7d32;
+  font-size: 1.2rem;
+}

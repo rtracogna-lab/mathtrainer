@@ -28,5 +28,8 @@ export class GamesComponent {
     { name: 'Caccia ai multipli', description: 'Tocca solo i multipli della tabellina', symbol: '🎯', route: '/caccia-ai-multipli' },
     { name: 'Conta gli zeri', description: 'Trova il risultato di 60 × 2 o 600 : 3 senza perdere gli zeri', symbol: '0', route: '/conta-gli-zeri' },
     { name: 'Divisione bersaglio', description: 'Trova dividendo e divisore che fanno il bersaglio', symbol: ':', route: '/divisione-bersaglio' },
+    { name: 'Ricomponi il numero', description: 'Metti in tabella le cifre in disordine: hk, dak, uk, h, da, u', symbol: '🧩', route: '/ricomponi-il-numero' },
+    { name: 'Metti in fila', description: 'Ordina dal maggiore al minore numeri che si somigliano', symbol: '>', route: '/metti-in-fila' },
+    { name: 'Equivalenze', description: 'Cambia unità senza cambiare il numero: 25 h = 250 da', symbol: '=', route: '/equivalenze' },
   ];
 }

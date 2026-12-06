@@ -1,0 +1,87 @@
+<section class="skill-view">
+  <a class="skill-view__back" routerLink="/giochi">&#8592; Torna ai giochi</a>
+  <h1 class="skill-view__title"><span class="skill-view__symbol" aria-hidden="true">=</span> Equivalenze</h1>
+
+  @if (phase() === 'intro') {
+    <section class="exercise-card" aria-labelledby="eq-title">
+      <h2 id="eq-title">Come si gioca</h2>
+      <ul class="rules">
+        <li>Cambia l'unità senza cambiare il numero: <strong>25 h</strong> sono <strong>250 da</strong>, cioè <strong>2&nbsp;500 u</strong>.</li>
+        <li>Scrivi la risposta con il tastierino e premi <strong>OK</strong> (o Invio).</li>
+        <li>Il trucco: scrivi il numero in tabella e <strong>leggilo fino alla colonna</strong> che ti chiedono.</li>
+        <li>Rispondi a {{ questions }} domande con meno errori possibile per avere <strong>3 stelle</strong>.</li>
+      </ul>
+      <p class="rules-example">Esempio: 1&nbsp;300 u = <strong>130</strong> da = <strong>13</strong> h</p>
+      <div class="difficulty">
+        <div class="mode-switch" role="radiogroup" aria-label="Difficoltà">
+          <button class="mode-switch__option" type="button" role="radio" [class.mode-switch__option--active]="easy()" [attr.aria-checked]="easy()" (click)="easy.set(true)">🐢 Facile</button>
+          <button class="mode-switch__option" type="button" role="radio" [class.mode-switch__option--active]="!easy()" [attr.aria-checked]="!easy()" (click)="easy.set(false)">🔥 Difficile</button>
+        </div>
+        <p class="difficulty__description">
+          @if (easy()) {
+            <strong>Facile</strong>: solo verso unità più piccole (8 dak = ? h), con la tabella sempre in vista.
+          } @else {
+            <strong>Difficile</strong>: anche verso unità più grandi (30 dak = ? hk); la tabella compare solo se sbagli.
+          }
+        </p>
+      </div>
+      <button class="primary-button" type="button" (click)="start()">Inizia</button>
+    </section>
+  } @else if (phase() === 'done') {
+    <section class="exercise-card" aria-labelledby="eq-title">
+      <div class="result-icon" aria-hidden="true">🏆</div>
+      <h2 id="eq-title">Equivalenze completate!</h2>
+      <p class="place-stars" [attr.aria-label]="stars() + ' stelle su 3'">
+        @for (star of [1, 2, 3]; track star) {
+          <span [class.place-stars__off]="star > stars()">★</span>
+        }
+      </p>
+      <p class="result-score">Hai risolto <strong>{{ questions }}</strong> equivalenze con <strong>{{ errors() }}</strong> {{ errors() === 1 ? 'errore' : 'errori' }}.</p>
+      <div class="result-actions">
+        <button class="secondary-button" type="button" (click)="phase.set('intro')">Cambia difficoltà</button>
+        <button class="primary-button" type="button" (click)="start()">Gioca ancora</button>
+      </div>
+    </section>
+  } @else if (question(); as q) {
+    <div class="exercise-card game-card">
+      <div class="game-status">
+        <p class="game-bonus">Domanda <strong>{{ questionNumber() }}</strong> <span class="game-bonus__target">/ {{ questions }}</span></p>
+        <p class="game-info">Errori: {{ errors() }} · {{ easy() ? '🐢 Facile' : '🔥 Difficile' }}</p>
+      </div>
+
+      <p class="eq-question" aria-live="polite">
+        {{ format(q.amount) }} <span [attr.data-place]="q.from">{{ q.from }}</span> =
+        <strong class="eq-answer" [class.eq-answer--shake]="shaking()" [class.eq-answer--solved]="phase() === 'solved'">{{ phase() === 'solved' ? format(q.answer) : typed() || '?' }}</strong>
+        <span [attr.data-place]="q.to">{{ q.to }}</span>
+      </p>
+
+      @if (showTable()) {
+        <div class="place-table eq-table" role="table" aria-label="Tabella delle classi">
+          <div class="place-table__row place-table__row--six" role="row">
+            @for (place of places; track place) {
+              <span class="place-table__head" role="columnheader" [attr.data-place]="place" [class.eq-table__head--target]="place === q.to">{{ place }}</span>
+            }
+          </div>
+          <div class="place-table__row place-table__row--six" role="row">
+            @for (digit of digits(); track $index) {
+              <span class="place-table__cell eq-table__cell" role="cell" [class.eq-table__cell--read]="isRead($index)" [class.eq-table__cell--from]="places[$index] === q.from">{{ digit }}</span>
+            }
+          </div>
+        </div>
+      }
+
+      @if (phase() === 'solved') {
+        <p class="place-message eq-solved">Giusto! {{ format(q.amount) }} {{ q.from }} = {{ format(q.answer) }} {{ q.to }} 🎉</p>
+      } @else {
+        <div class="keypad eq-keypad" aria-label="Tastierino">
+          @for (digit of keypad; track digit) {
+            <button class="keypad__key" type="button" (click)="press(digit)">{{ digit }}</button>
+          }
+          <button class="keypad__key keypad__key--erase" type="button" aria-label="Cancella" (click)="erase()">⌫</button>
+          <button class="keypad__key" type="button" (click)="press('0')">0</button>
+          <button class="keypad__key keypad__key--ok" type="button" (click)="confirm()">OK</button>
+        </div>
+      }
+    </div>
+  }
+</section>

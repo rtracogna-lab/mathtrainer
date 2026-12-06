@@ -9,6 +9,9 @@ import { NumberRainComponent } from './games/number-rain/number-rain';
 import { GamesComponent } from './games/games';
 import { HoleGridComponent } from './games/hole-grid/hole-grid';
 import { BattleshipComponent } from './games/battleship/battleship';
+import { PlaceValueComponent } from './games/place-value/place-value';
+import { NumberOrderComponent } from './games/number-order/number-order';
+import { EquivalencesComponent } from './games/equivalences/equivalences';
 import { ReviewComponent } from './review/review';
 
 export const routes: Routes = [
@@ -29,6 +32,9 @@ export const routes: Routes = [
 	{ path: 'fattore-mancante', component: NumberRainComponent, title: 'Fattore mancante', data: { variant: 'missing' } },
 	{ path: 'griglia-a-buchi', component: HoleGridComponent, title: 'La griglia a buchi' },
 	{ path: 'battaglia-navale', component: BattleshipComponent, title: 'Battaglia navale' },
+	{ path: 'ricomponi-il-numero', component: PlaceValueComponent, title: 'Ricomponi il numero' },
+	{ path: 'metti-in-fila', component: NumberOrderComponent, title: 'Metti in fila' },
+	{ path: 'equivalenze', component: EquivalencesComponent, title: 'Equivalenze' },
 	{ path: 'ripasso', component: ReviewComponent, title: 'Ripasso finale' },
 	{ path: '**', redirectTo: '' },
 ];

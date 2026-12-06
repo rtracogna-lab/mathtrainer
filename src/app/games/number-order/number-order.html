@@ -1,0 +1,92 @@
+<section class="skill-view">
+  <a class="skill-view__back" routerLink="/giochi">&#8592; Torna ai giochi</a>
+  <h1 class="skill-view__title"><span class="skill-view__symbol" aria-hidden="true">&gt;</span> Metti in fila</h1>
+
+  @if (phase() === 'intro') {
+    <section class="exercise-card" aria-labelledby="order-title">
+      <h2 id="order-title">Come si gioca</h2>
+      <ul class="rules">
+        <li>Compaiono alcuni numeri in disordine: toccali uno alla volta per metterli <strong>in fila</strong>.</li>
+        <li>Un turno si ordina <strong>dal maggiore al minore</strong> (&gt;), quello dopo <strong>dal minore al maggiore</strong> (&lt;).</li>
+        <li>Prima conta le cifre: chi ne ha di più è più grande. A parità di cifre, confrontale <strong>da sinistra</strong>.</li>
+        <li>Se tocchi il numero sbagliato trema e conta un errore. Fai {{ rounds }} turni con meno errori possibile per avere <strong>3 stelle</strong>.</li>
+      </ul>
+      <p class="rules-example">Esempio: <strong>210&nbsp;200 &gt; 200&nbsp;210 &gt; 22&nbsp;100 &gt; 20&nbsp;120</strong></p>
+      <div class="difficulty">
+        <div class="mode-switch" role="radiogroup" aria-label="Difficoltà">
+          <button class="mode-switch__option" type="button" role="radio" [class.mode-switch__option--active]="easy()" [attr.aria-checked]="easy()" (click)="easy.set(true)">🐢 Facile</button>
+          <button class="mode-switch__option" type="button" role="radio" [class.mode-switch__option--active]="!easy()" [attr.aria-checked]="!easy()" (click)="easy.set(false)">🔥 Difficile</button>
+        </div>
+        <p class="difficulty__description">
+          @if (easy()) {
+            <strong>Facile</strong>: 5 numeri qualsiasi, da 3 a 6 cifre.
+          } @else {
+            <strong>Difficile</strong>: 7 numeri sosia, fatti con le stesse cifre e tanti zeri.
+          }
+        </p>
+      </div>
+      <button class="primary-button" type="button" (click)="start()">Inizia</button>
+    </section>
+  } @else if (phase() === 'done') {
+    <section class="exercise-card" aria-labelledby="order-title">
+      <div class="result-icon" aria-hidden="true">🏆</div>
+      <h2 id="order-title">Tutto in fila!</h2>
+      <p class="place-stars" [attr.aria-label]="stars() + ' stelle su 3'">
+        @for (star of [1, 2, 3]; track star) {
+          <span [class.place-stars__off]="star > stars()">★</span>
+        }
+      </p>
+      <p class="result-score">Hai messo in fila <strong>{{ rounds }}</strong> gruppi di numeri con <strong>{{ errors() }}</strong> {{ errors() === 1 ? 'errore' : 'errori' }}.</p>
+      <div class="result-actions">
+        <button class="secondary-button" type="button" (click)="phase.set('intro')">Cambia difficoltà</button>
+        <button class="primary-button" type="button" (click)="start()">Gioca ancora</button>
+      </div>
+    </section>
+  } @else {
+    <div class="exercise-card game-card">
+      <div class="game-status">
+        <p class="game-bonus">Turno <strong>{{ roundNumber() }}</strong> <span class="game-bonus__target">/ {{ rounds }}</span></p>
+        <p class="game-info">Errori: {{ errors() }} · {{ easy() ? '🐢 Facile' : '🔥 Difficile' }}</p>
+      </div>
+
+      <h2 class="order-goal">
+        @if (direction() === 'desc') {
+          Dal <strong>maggiore</strong> al minore
+        } @else {
+          Dal <strong>minore</strong> al maggiore
+        }
+      </h2>
+
+      <ol class="order-row" aria-label="La fila">
+        @for (slot of slots(); track $index) {
+          @if ($index > 0) {
+            <li class="order-row__sign" aria-hidden="true">{{ sign() }}</li>
+          }
+          <li class="order-row__slot" [class.order-row__slot--empty]="slot === null">{{ slot === null ? '' : format(slot) }}</li>
+        }
+      </ol>
+
+      @if (phase() === 'solved') {
+        <div class="place-solved" aria-live="polite">
+          <p class="order-done">Bravo, la fila è giusta! 🎉</p>
+          <button class="primary-button" type="button" (click)="next()">{{ roundNumber() === rounds ? 'Fine' : 'Avanti' }}</button>
+        </div>
+      } @else {
+        <div class="order-numbers" aria-label="Numeri da mettere in fila">
+          @for (value of numbers(); track value) {
+            <button
+              class="place-card order-number"
+              type="button"
+              [class.order-number--shake]="shaking() === value"
+              [disabled]="isPicked(value)"
+              (click)="choose(value)"
+            >{{ format(value) }}</button>
+          }
+        </div>
+        <p class="place-message" [class.place-message--error]="message() !== ''" aria-live="polite">
+          {{ message() || (direction() === 'desc' ? 'Tocca per primo il numero più grande.' : 'Tocca per primo il numero più piccolo.') }}
+        </p>
+      }
+    </div>
+  }
+</section>

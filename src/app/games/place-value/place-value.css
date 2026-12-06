@@ -1,0 +1,158 @@
+.place-cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3.2rem;
+  margin: 0 0 1.25rem;
+}
+
+.place-card {
+  padding: 0.5rem 0.9rem;
+  border: 2px solid #ccd3e0;
+  border-radius: 10px;
+  background: #f8f9fc;
+  color: #222;
+  font-size: 1.4rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.place-card:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.place-card--zero {
+  border-style: dashed;
+}
+
+.place-card--selected {
+  border: 3px solid #f9a825;
+  background: #fff8e1;
+}
+
+.place-card__place {
+  font-size: 1.05rem;
+}
+
+[data-place='hk'],
+[data-place='h'] {
+  color: #6a3fa0;
+}
+
+[data-place='dak'],
+[data-place='da'] {
+  color: #c62828;
+}
+
+[data-place='uk'],
+[data-place='u'] {
+  color: #1565c0;
+}
+
+.place-table {
+  display: grid;
+  gap: 2px;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.place-table__row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2px;
+}
+
+.place-table__row--six {
+  grid-template-columns: repeat(6, 1fr);
+}
+
+.place-table__class,
+.place-table__head {
+  padding: 0.3rem 0;
+  border-radius: 4px;
+  background: #e1f1fa;
+  font-weight: 800;
+}
+
+.place-table__class {
+  color: #2b3a67;
+  font-size: 0.9rem;
+}
+
+.place-table__class--k {
+  background: #e4f2d9;
+}
+
+.place-table__head:nth-child(-n + 3) {
+  background: #e4f2d9;
+}
+
+.place-table__cell {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 2px dashed #9aa6c4;
+  border-radius: 6px;
+  background: #fff;
+  color: #2b3a67;
+  font-size: clamp(1.4rem, 6vw, 2rem);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.place-table__cell--filled {
+  border-style: solid;
+  border-color: #a5d6a7;
+  background: #e3f4e4;
+  color: #2e7d32;
+  cursor: default;
+}
+
+.place-table__cell--shake {
+  border-color: #c62828;
+  background: #fdecea;
+  animation: shake 0.4s ease;
+}
+
+.place-message {
+  min-height: 1.5rem;
+  margin: 1rem 0 0;
+  color: #555;
+  font-weight: 600;
+}
+
+.place-message--error {
+  color: #c62828;
+}
+
+.place-solved {
+  margin: 1rem 0 0;
+}
+
+.place-solved__number {
+  margin: 0;
+  color: #2b3a67;
+  font-size: 2.4rem;
+  font-weight: 800;
+}
+
+.place-solved__words {
+  margin: 0.25rem 0 1rem;
+  color: #555;
+  font-size: 1.1rem;
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+.place-stars {
+  margin: 0 0 0.5rem;
+  color: #f9a825;
+  font-size: 2.5rem;
+  letter-spacing: 0.3rem;
+}
+
+.place-stars__off {
+  color: #ddd;
+}

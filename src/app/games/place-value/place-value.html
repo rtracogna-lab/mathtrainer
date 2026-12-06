@@ -1,0 +1,118 @@
+<section class="skill-view">
+  <a class="skill-view__back" routerLink="/giochi">&#8592; Torna ai giochi</a>
+  <h1 class="skill-view__title"><span class="skill-view__symbol" aria-hidden="true">🧩</span> Ricomponi il numero</h1>
+
+  @if (phase() === 'intro') {
+    <section class="exercise-card" aria-labelledby="place-title">
+      <h2 id="place-title">Come si gioca</h2>
+      <ul class="rules">
+        <li>Le cifre di un numero arrivano <strong>in disordine</strong>, come <strong>5 uk 2 da 4 dak 3 h 6 u</strong>.</li>
+        <li>Tocca un cartellino e poi la <strong>colonna giusta</strong> della tabella: hk, dak, uk (le migliaia) e h, da, u (le unità semplici).</li>
+        <li>Se una colonna resta vuota <strong>in mezzo o in fondo</strong> al numero, ci va uno <strong>0</strong>. Prima della prima cifra, invece, niente zeri!</li>
+        <li>Ricomponi {{ rounds }} numeri con meno errori possibile per guadagnare <strong>3 stelle</strong>.</li>
+      </ul>
+      <p class="rules-example">Esempio: 1 hk 7 uk 8 h 6 da 7 u → <strong>107&nbsp;867</strong></p>
+      <div class="difficulty">
+        <div class="mode-switch" role="radiogroup" aria-label="Difficoltà">
+          <button class="mode-switch__option" type="button" role="radio" [class.mode-switch__option--active]="easy()" [attr.aria-checked]="easy()" (click)="easy.set(true)">🐢 Facile</button>
+          <button class="mode-switch__option" type="button" role="radio" [class.mode-switch__option--active]="!easy()" [attr.aria-checked]="!easy()" (click)="easy.set(false)">🔥 Difficile</button>
+        </div>
+        <p class="difficulty__description">
+          @if (easy()) {
+            <strong>Facile</strong>: numeri da 3 a 5 cifre, senza zeri.
+          } @else {
+            <strong>Difficile</strong>: numeri fino alle centinaia di migliaia, con gli zeri da aggiungere.
+          }
+        </p>
+      </div>
+      <button class="primary-button" type="button" (click)="start()">Inizia</button>
+    </section>
+  } @else if (phase() === 'done') {
+    <section class="exercise-card" aria-labelledby="place-title">
+      <div class="result-icon" aria-hidden="true">🏆</div>
+      <h2 id="place-title">Numeri ricomposti!</h2>
+      <p class="place-stars" [attr.aria-label]="stars() + ' stelle su 3'">
+        @for (star of [1, 2, 3]; track star) {
+          <span [class.place-stars__off]="star > stars()">★</span>
+        }
+      </p>
+      <p class="result-score">Hai ricomposto <strong>{{ rounds }}</strong> numeri con <strong>{{ errors() }}</strong> {{ errors() === 1 ? 'errore' : 'errori' }}.</p>
+      <div class="result-actions">
+        <button class="secondary-button" type="button" (click)="phase.set('intro')">Cambia difficoltà</button>
+        <button class="primary-button" type="button" (click)="start()">Gioca ancora</button>
+      </div>
+    </section>
+  } @else {
+    <div class="exercise-card game-card">
+      <div class="game-status">
+        <p class="game-bonus">Numero <strong>{{ roundNumber() }}</strong> <span class="game-bonus__target">/ {{ rounds }}</span></p>
+        <p class="game-info">Errori: {{ errors() }} · {{ easy() ? '🐢 Facile' : '🔥 Difficile' }}</p>
+      </div>
+
+      <div class="place-cards" aria-label="Cartellini da sistemare">
+        @for (card of cards(); track $index) {
+          <button
+            class="place-card"
+            type="button"
+            [class.place-card--selected]="selected() === $index"
+            [disabled]="card.placed || phase() !== 'playing'"
+            (click)="select($index)"
+          >{{ card.digit }} <span class="place-card__place" [attr.data-place]="card.place">{{ card.place }}</span></button>
+        }
+        <button
+          class="place-card place-card--zero"
+          type="button"
+          [class.place-card--selected]="selected() === 'zero'"
+          [disabled]="phase() !== 'playing'"
+          (click)="select('zero')"
+        >0</button>
+      </div>
+
+      <div class="place-table" role="table" aria-label="Tabella delle classi">
+        <div class="place-table__row" role="row">
+          <span class="place-table__class place-table__class--k" role="columnheader">migliaia</span>
+          <span class="place-table__class" role="columnheader">unità semplici</span>
+        </div>
+        <div class="place-table__row place-table__row--six" role="row">
+          @for (place of places; track place) {
+            <span class="place-table__head" role="columnheader" [attr.data-place]="place">{{ place }}</span>
+          }
+        </div>
+        <div class="place-table__row place-table__row--six" role="row">
+          @for (place of places; track place; let index = $index) {
+            @let digit = columns()[index];
+            <button
+              class="place-table__cell"
+              type="button"
+              role="cell"
+              [class.place-table__cell--filled]="digit !== null"
+              [class.place-table__cell--k]="index < 3"
+              [class.place-table__cell--shake]="shaking() === place"
+              [attr.aria-label]="'Colonna ' + place"
+              [disabled]="digit !== null || phase() !== 'playing'"
+              (click)="drop(place)"
+            >{{ digit ?? '' }}</button>
+          }
+        </div>
+      </div>
+
+      @if (phase() === 'solved') {
+        <div class="place-solved" aria-live="polite">
+          <p class="place-solved__number">{{ formatted() }}</p>
+          <p class="place-solved__words">{{ words() }}</p>
+          <button class="primary-button" type="button" (click)="next()">{{ roundNumber() === rounds ? 'Fine' : 'Avanti' }}</button>
+        </div>
+      } @else {
+        <p class="place-message" [class.place-message--error]="message() !== ''" aria-live="polite">
+          @if (message()) {
+            {{ message() }}
+          } @else if (missingZeros() > 0) {
+            Ci sono colonne vuote dopo la prima cifra: cosa ci va?
+          } @else {
+            Tocca un cartellino e poi la sua colonna.
+          }
+        </p>
+      }
+    </div>
+  }
+</section>

@@ -1,0 +1,73 @@
+.order-goal {
+  margin: 0 0 0.75rem;
+  color: #2b3a67;
+  font-size: 1.3rem;
+}
+
+.order-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.8rem;
+  margin: 0 0 1.25rem;
+  padding: 0.5rem;
+  border-radius: 10px;
+  background: #f1f3f9;
+  list-style: none;
+}
+
+.order-row__slot {
+  min-width: 5.5rem;
+  padding: 0.35rem 0.5rem;
+  border: 2px solid #a5d6a7;
+  border-radius: 8px;
+  background: #e3f4e4;
+  color: #2e7d32;
+  font-size: 1.1rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.order-row__slot--empty {
+  min-height: 2.2rem;
+  border: 2px dashed #9aa6c4;
+  background: #fff;
+}
+
+.order-row__sign {
+  color: #c62828;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.order-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.order-number {
+  min-width: 6.5rem;
+  white-space: nowrap;
+}
+
+.order-number:disabled {
+  visibility: hidden;
+}
+
+.order-number--shake {
+  border-color: #c62828;
+  background: #fdecea;
+  color: #c62828;
+  animation: shake 0.4s ease;
+}
+
+.order-done {
+  margin: 0 0 1rem;
+  color: #2e7d32;
+  font-size: 1.3rem;
+  font-weight: 700;
+}

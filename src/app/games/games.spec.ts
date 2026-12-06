@@ -21,7 +21,7 @@ describe('GamesComponent', () => {
   it('lets the player choose between the games', () => {
     expect(links('.skill-card')).toEqual([
       '/tabelline', '/griglia-a-buchi', '/fattore-mancante', '/battaglia-navale', '/ripasso',
-      '/pioggia-di-numeri', '/amici-del-10', '/sottrazione-bersaglio', '/prodotto-bersaglio', '/caccia-ai-multipli', '/conta-gli-zeri', '/divisione-bersaglio',
+      '/pioggia-di-numeri', '/amici-del-10', '/sottrazione-bersaglio', '/prodotto-bersaglio', '/caccia-ai-multipli', '/conta-gli-zeri', '/divisione-bersaglio', '/ricomponi-il-numero', '/metti-in-fila', '/equivalenze',
     ]);
   });
 
