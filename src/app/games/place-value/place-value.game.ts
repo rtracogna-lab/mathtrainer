@@ -2,27 +2,9 @@
 export const PLACES = ['hk', 'dak', 'uk', 'h', 'da', 'u'] as const;
 export type Place = (typeof PLACES)[number];
 
-export const ROUNDS = 8;
+export const ROUNDS = 6;
 
 type Random = () => number;
-
-export type GameOptions = {
-  /** Modalita' facile: numeri da 3 a 5 cifre senza zeri. Difficile: fino a 6 cifre con zeri da aggiungere. */
-  easy?: boolean;
-};
-
-/** Un cartellino come "5 uk": una cifra e la colonna in cui va messa. */
-export type Card = { digit: number; place: Place; placed: boolean };
-
-export type Round = {
-  value: number;
-  /** Cartellini in ordine sparso (solo le cifre diverse da zero). */
-  cards: Card[];
-  /** Cifra scritta in ogni colonna, null se la colonna e' ancora vuota. */
-  columns: (number | null)[];
-};
-
-export type MoveResult = 'ok' | 'wrong-column' | 'leading-zero' | 'taken';
 
 function pick(random: Random, min: number, max: number): number {
   return min + Math.min(max - min, Math.floor(random() * (max - min + 1)));
@@ -82,7 +64,39 @@ export function numberToWords(value: number): string {
   return words.length > 3 && words.endsWith('tre') ? words.slice(0, -3) + 'tré' : words;
 }
 
-/** Ricomponi il numero: metti in tabella le cifre date in disordine (es. 5 uk 2 da 4 dak 3 h 6 u). */
+/** Valore di una cifra in una colonna: 7 in dak vale 70 000. */
+export function digitValue(digit: number, index: number): number {
+  return digit * 10 ** (PLACES.length - 1 - index);
+}
+
+export type GameOptions = {
+  /** Modalita' facile: numeri da 4 a 5 cifre senza zeri. Difficile: 5 o 6 cifre con zeri e la lettura in un'altra unita'. */
+  easy?: boolean;
+};
+
+/** I passi della scomposizione: tabella, valore di ogni cifra, lettura in un'altra unita'. */
+export type Step = 'table' | 'values' | 'read' | 'done';
+
+/** "72 132 = ? h e 32 u": quante h ci sono nel numero e cosa avanza. */
+export type ReadQuestion = { place: Place; answer: number; rest: number };
+
+export type Round = {
+  value: number;
+  /** Cifra di ogni colonna, null se la colonna resta vuota (prima della prima cifra). */
+  digits: (number | null)[];
+  /** Colonne gia' scritte in tabella, da sinistra. */
+  filled: number;
+  /** Colonne con una cifra diversa da zero: sono gli addendi della scomposizione. */
+  parts: number[];
+  /** Quanti addendi sono gia' stati trovati. */
+  found: number;
+  /** Scelte per il valore della cifra di turno. */
+  options: number[];
+  read: ReadQuestion | null;
+  readDone: boolean;
+};
+
+/** Scomponi il numero: scrivilo in tabella, trova quanto vale ogni cifra e leggilo in un'altra unita'. */
 export class PlaceValueGame {
   readonly easy: boolean;
   round!: Round;
@@ -94,23 +108,36 @@ export class PlaceValueGame {
     this.nextRound();
   }
 
+  get step(): Step {
+    const round = this.round;
+    if (round.filled < PLACES.length) {
+      return 'table';
+    }
+    if (round.found < round.parts.length) {
+      return 'values';
+    }
+    if (round.read !== null && !round.readDone) {
+      return 'read';
+    }
+    return 'done';
+  }
+
+  get isRoundComplete(): boolean {
+    return this.step === 'done';
+  }
+
   get isOver(): boolean {
     return this.roundNumber === ROUNDS && this.isRoundComplete;
   }
 
-  /** Il numero ha tutte le cifre e gli zeri al loro posto. */
-  get isRoundComplete(): boolean {
-    return this.round.cards.every((card) => card.placed) && this.missingZeros.length === 0;
+  /** Colonna della cifra di cui cercare il valore. */
+  get currentPart(): number | null {
+    return this.step === 'values' ? this.round.parts[this.round.found] : null;
   }
 
-  /** Colonne che restano vuote dopo la prima cifra: li' va scritto uno zero. */
-  get zeroPlaces(): Place[] {
-    const first = this.firstIndex;
-    return PLACES.filter((place, index) => index > first && !this.round.cards.some((card) => card.place === place));
-  }
-
-  get missingZeros(): Place[] {
-    return this.zeroPlaces.filter((place) => this.round.columns[placeIndex(place)] === null);
+  /** Gli addendi trovati finora: 70 000 + 2 000 + ... */
+  get foundValues(): number[] {
+    return this.round.parts.slice(0, this.round.found).map((index) => digitValue(this.round.digits[index]!, index));
   }
 
   /** Passa al numero successivo: true se c'era ancora un turno da giocare. */
@@ -123,46 +150,63 @@ export class PlaceValueGame {
     return true;
   }
 
-  /** Mette il cartellino in una colonna: va bene solo se e' la sua. */
-  placeCard(card: Card, place: Place): MoveResult {
-    if (card.placed) {
-      return 'taken';
+  /** Scrive la prossima colonna della tabella: una cifra, oppure null per lasciarla vuota. */
+  fillCell(digit: number | null): boolean {
+    if (this.step !== 'table') {
+      return false;
     }
-    if (this.round.columns[placeIndex(place)] !== null) {
-      return 'taken';
-    }
-    if (card.place !== place) {
+    if (this.round.digits[this.round.filled] !== digit) {
       this.errors += 1;
-      return 'wrong-column';
+      return false;
     }
-    card.placed = true;
-    this.round.columns[placeIndex(place)] = card.digit;
-    return 'ok';
+    this.round.filled += 1;
+    if (this.round.filled === PLACES.length) {
+      this.round.options = this.createOptions();
+    }
+    return true;
   }
 
-  /** Scrive uno zero: va bene solo in una colonna vuota che sta dopo la prima cifra. */
-  placeZero(place: Place): MoveResult {
-    if (this.round.columns[placeIndex(place)] !== null) {
-      return 'taken';
+  /** Sceglie quanto vale la cifra di turno. */
+  chooseValue(value: number): boolean {
+    const index = this.currentPart;
+    if (index === null) {
+      return false;
     }
-    if (placeIndex(place) < this.firstIndex) {
+    if (digitValue(this.round.digits[index]!, index) !== value) {
       this.errors += 1;
-      return 'leading-zero';
+      return false;
     }
-    if (!this.zeroPlaces.includes(place)) {
-      this.errors += 1;
-      return 'wrong-column';
-    }
-    this.round.columns[placeIndex(place)] = 0;
-    return 'ok';
+    this.round.found += 1;
+    this.round.options = this.step === 'values' ? this.createOptions() : [];
+    return true;
   }
 
-  private get firstIndex(): number {
-    return 6 - String(this.round.value).length;
+  /** Risponde a "72 132 = ? h e 32 u". */
+  answerRead(answer: number): boolean {
+    if (this.step !== 'read') {
+      return false;
+    }
+    if (this.round.read!.answer !== answer) {
+      this.errors += 1;
+      return false;
+    }
+    this.round.readDone = true;
+    return true;
+  }
+
+  /** Quattro scelte: il valore giusto e la stessa cifra spostata nelle colonne vicine. */
+  private createOptions(): number[] {
+    const index = this.currentPart!;
+    const digit = this.round.digits[index]!;
+    const others = shuffle(
+      this.random,
+      PLACES.map((_, other) => other).filter((other) => other !== index),
+    ).sort((a, b) => Math.abs(a - index) - Math.abs(b - index));
+    return [index, ...others.slice(0, 3)].map((other) => digitValue(digit, other)).sort((a, b) => a - b);
   }
 
   private createRound(): Round {
-    const length = this.easy ? pick(this.random, 3, 5) : pick(this.random, 4, 6);
+    const length = this.easy ? pick(this.random, 4, 5) : pick(this.random, 5, 6);
     const digits = Array.from({ length }, () => pick(this.random, 1, 9));
     if (!this.easy) {
       // Uno o due zeri dopo la prima cifra (anche in fondo, come in 19 750).
@@ -170,18 +214,21 @@ export class PlaceValueGame {
       zeros.forEach((index) => (digits[index] = 0));
     }
     const value = Number(digits.join(''));
-    const first = 6 - length;
-    const ordered: Card[] = digits
-      .map((digit, index) => ({ digit, place: PLACES[first + index], placed: false }))
-      .filter((card) => card.digit !== 0);
-    let cards = shuffle(this.random, ordered);
-    // Le cifre non devono arrivare gia' in ordine: il bello e' rimetterle a posto.
-    for (let attempt = 0; attempt < 10 && cards.every((card, index) => card === ordered[index]); attempt += 1) {
-      cards = shuffle(this.random, ordered);
+    const columns: (number | null)[] = [...Array<null>(PLACES.length - length).fill(null), ...digits];
+    const parts = columns.flatMap((digit, index) => (digit ? [index] : []));
+    return { value, digits: columns, filled: 0, parts, found: 0, options: [], read: this.easy ? null : this.createRead(value, length), readDone: false };
+  }
+
+  /** Come sul quaderno: 456 723 = 456 uk e 723 u = 45 dak e 6 723 u. Sempre con un resto da leggere. */
+  private createRead(value: number, length: number): ReadQuestion | null {
+    const candidates = PLACES.map((_, index) => index).filter(
+      (index) => index >= PLACES.length - length && index < PLACES.length - 1 && value % 10 ** (PLACES.length - 1 - index) > 0,
+    );
+    if (candidates.length === 0) {
+      return null;
     }
-    if (cards.every((card, index) => card === ordered[index])) {
-      cards = [...ordered].reverse();
-    }
-    return { value, cards, columns: PLACES.map(() => null) };
+    const index = candidates[pick(this.random, 0, candidates.length - 1)];
+    const size = 10 ** (PLACES.length - 1 - index);
+    return { place: PLACES[index], answer: Math.floor(value / size), rest: value % size };
   }
 }

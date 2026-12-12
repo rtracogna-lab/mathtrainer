@@ -1,17 +1,18 @@
 <section class="skill-view">
   <a class="skill-view__back" routerLink="/giochi">&#8592; Torna ai giochi</a>
-  <h1 class="skill-view__title"><span class="skill-view__symbol" aria-hidden="true">🧩</span> Ricomponi il numero</h1>
+  <h1 class="skill-view__title"><span class="skill-view__symbol" aria-hidden="true">🔍</span> Scomponi il numero</h1>
 
   @if (phase() === 'intro') {
     <section class="exercise-card" aria-labelledby="place-title">
       <h2 id="place-title">Come si gioca</h2>
       <ul class="rules">
-        <li>Le cifre di un numero arrivano <strong>in disordine</strong>, come <strong>5 uk 2 da 4 dak 3 h 6 u</strong>.</li>
-        <li>Tocca un cartellino e poi la <strong>colonna giusta</strong> della tabella: hk, dak, uk (le migliaia) e h, da, u (le unità semplici).</li>
-        <li>Se una colonna resta vuota <strong>in mezzo o in fondo</strong> al numero, ci va uno <strong>0</strong>. Prima della prima cifra, invece, niente zeri!</li>
-        <li>Ricomponi {{ rounds }} numeri con meno errori possibile per guadagnare <strong>3 stelle</strong>.</li>
+        <li>Compare un numero, come <strong>72&nbsp;132</strong>: il tuo compito è <strong>scomporlo</strong>.</li>
+        <li><strong>1.</strong> Scrivilo in tabella, una cifra per colonna, partendo da <strong>hk</strong>. Se il numero non è ancora cominciato, premi <strong>vuota</strong>.</li>
+        <li><strong>2.</strong> Scegli <strong>quanto vale</strong> ogni cifra: il 7 in dak vale <strong>70&nbsp;000</strong>.</li>
+        <li><strong>3.</strong> In modalità difficile, leggilo in un altro modo: 72&nbsp;132 = <strong>721</strong> h e 32 u.</li>
+        <li>Scomponi {{ rounds }} numeri con meno errori possibile per guadagnare <strong>3 stelle</strong>.</li>
       </ul>
-      <p class="rules-example">Esempio: 1 hk 7 uk 8 h 6 da 7 u → <strong>107&nbsp;867</strong></p>
+      <p class="rules-example">Esempio: 72&nbsp;132 = 7 dak + 2 uk + 1 h + 3 da + 2 u = <strong>70&nbsp;000 + 2&nbsp;000 + 100 + 30 + 2</strong></p>
       <div class="difficulty">
         <div class="mode-switch" role="radiogroup" aria-label="Difficoltà">
           <button class="mode-switch__option" type="button" role="radio" [class.mode-switch__option--active]="easy()" [attr.aria-checked]="easy()" (click)="easy.set(true)">🐢 Facile</button>
@@ -19,9 +20,9 @@
         </div>
         <p class="difficulty__description">
           @if (easy()) {
-            <strong>Facile</strong>: numeri da 3 a 5 cifre, senza zeri.
+            <strong>Facile</strong>: numeri da 4 o 5 cifre, senza zeri.
           } @else {
-            <strong>Difficile</strong>: numeri fino alle centinaia di migliaia, con gli zeri da aggiungere.
+            <strong>Difficile</strong>: numeri fino alle centinaia di migliaia con gli zeri, e la lettura in un'altra unità.
           }
         </p>
       </div>
@@ -30,13 +31,13 @@
   } @else if (phase() === 'done') {
     <section class="exercise-card" aria-labelledby="place-title">
       <div class="result-icon" aria-hidden="true">🏆</div>
-      <h2 id="place-title">Numeri ricomposti!</h2>
+      <h2 id="place-title">Numeri scomposti!</h2>
       <p class="place-stars" [attr.aria-label]="stars() + ' stelle su 3'">
         @for (star of [1, 2, 3]; track star) {
           <span [class.place-stars__off]="star > stars()">★</span>
         }
       </p>
-      <p class="result-score">Hai ricomposto <strong>{{ rounds }}</strong> numeri con <strong>{{ errors() }}</strong> {{ errors() === 1 ? 'errore' : 'errori' }}.</p>
+      <p class="result-score">Hai scomposto <strong>{{ rounds }}</strong> numeri con <strong>{{ errors() }}</strong> {{ errors() === 1 ? 'errore' : 'errori' }}.</p>
       <div class="result-actions">
         <button class="secondary-button" type="button" (click)="phase.set('intro')">Cambia difficoltà</button>
         <button class="primary-button" type="button" (click)="start()">Gioca ancora</button>
@@ -49,26 +50,14 @@
         <p class="game-info">Errori: {{ errors() }} · {{ easy() ? '🐢 Facile' : '🔥 Difficile' }}</p>
       </div>
 
-      <div class="place-cards" aria-label="Cartellini da sistemare">
-        @for (card of cards(); track $index) {
-          <button
-            class="place-card"
-            type="button"
-            [class.place-card--selected]="selected() === $index"
-            [disabled]="card.placed || phase() !== 'playing'"
-            (click)="select($index)"
-          >{{ card.digit }} <span class="place-card__place" [attr.data-place]="card.place">{{ card.place }}</span></button>
-        }
-        <button
-          class="place-card place-card--zero"
-          type="button"
-          [class.place-card--selected]="selected() === 'zero'"
-          [disabled]="phase() !== 'playing'"
-          (click)="select('zero')"
-        >0</button>
-      </div>
+      <p class="split-number">{{ format(value()) }}</p>
+      <p class="place-solved__words split-words">{{ words() }}</p>
 
-      <div class="place-table" role="table" aria-label="Tabella delle classi">
+      @if (stepTitle()) {
+        <p class="split-step">{{ stepTitle() }}</p>
+      }
+
+      <div class="place-table split-table" role="table" aria-label="Tabella delle classi">
         <div class="place-table__row" role="row">
           <span class="place-table__class place-table__class--k" role="columnheader">migliaia</span>
           <span class="place-table__class" role="columnheader">unità semplici</span>
@@ -80,36 +69,88 @@
         </div>
         <div class="place-table__row place-table__row--six" role="row">
           @for (place of places; track place; let index = $index) {
-            @let digit = columns()[index];
-            <button
-              class="place-table__cell"
-              type="button"
+            @let written = index < filled();
+            @let digit = digits()[index];
+            <span
+              class="place-table__cell split-cell"
               role="cell"
-              [class.place-table__cell--filled]="digit !== null"
-              [class.place-table__cell--k]="index < 3"
-              [class.place-table__cell--shake]="shaking() === place"
+              [attr.data-place]="place"
               [attr.aria-label]="'Colonna ' + place"
-              [disabled]="digit !== null || phase() !== 'playing'"
-              (click)="drop(place)"
-            >{{ digit ?? '' }}</button>
+              [class.split-cell--filled]="written && digit !== null"
+              [class.split-cell--empty]="written && digit === null"
+              [class.split-cell--current]="(step() === 'table' && index === filled()) || index === currentPart()"
+              [class.split-cell--shake]="isShaking('cell', index)"
+            >{{ written && digit !== null ? digit : '' }}</span>
           }
         </div>
       </div>
 
+      @if (step() === 'table') {
+        <div class="keypad split-keypad" aria-label="Tastierino">
+          @for (digit of keypad; track digit) {
+            <button class="keypad__key" type="button" (click)="fill(digit)">{{ digit }}</button>
+          }
+          <button class="keypad__key split-keypad__empty" type="button" (click)="fill(null)">vuota</button>
+          <button class="keypad__key" type="button" (click)="fill(0)">0</button>
+        </div>
+      }
+
+      @if (step() !== 'table') {
+        <p class="split-sum" aria-live="polite">
+          {{ format(value()) }} = {{ sum() }}
+          @if (step() === 'values') {
+            {{ foundValues().length ? '+' : '' }} <span class="split-sum__next">?</span>
+          }
+        </p>
+      }
+
+      @if (step() === 'values' && currentPart() !== null) {
+        @let index = currentPart()!;
+        <p class="split-question">
+          Quanto vale il <strong>{{ digits()[index] }}</strong> in <strong [attr.data-place]="places[index]">{{ places[index] }}</strong>?
+        </p>
+        <div class="split-options">
+          @for (option of options(); track option) {
+            <button class="split-option" type="button" [class.split-option--shake]="isShaking('option', option)" (click)="choose(option)">{{ format(option) }}</button>
+          }
+        </div>
+      }
+
+      @if (read(); as q) {
+        @if (step() === 'read' || phase() === 'solved') {
+          <p class="split-read">
+            {{ format(value()) }} =
+            <strong class="split-read__answer" [class.split-read__answer--shake]="isShaking('read')" [class.split-read__answer--solved]="phase() === 'solved'">{{ phase() === 'solved' ? format(q.answer) : typed() || '?' }}</strong>
+            <span [attr.data-place]="q.place">{{ q.place }}</span> e {{ format(q.rest) }} u
+          </p>
+        }
+        @if (step() === 'read') {
+          <div class="keypad split-keypad" aria-label="Tastierino">
+            @for (digit of keypad; track digit) {
+              <button class="keypad__key" type="button" (click)="press(digit)">{{ digit }}</button>
+            }
+            <button class="keypad__key keypad__key--erase" type="button" aria-label="Cancella" (click)="erase()">⌫</button>
+            <button class="keypad__key" type="button" (click)="press(0)">0</button>
+            <button class="keypad__key keypad__key--ok" type="button" (click)="confirm()">OK</button>
+          </div>
+        }
+      }
+
       @if (phase() === 'solved') {
         <div class="place-solved" aria-live="polite">
-          <p class="place-solved__number">{{ formatted() }}</p>
-          <p class="place-solved__words">{{ words() }}</p>
+          <p class="place-message split-done">Numero scomposto! 🎉</p>
           <button class="primary-button" type="button" (click)="next()">{{ roundNumber() === rounds ? 'Fine' : 'Avanti' }}</button>
         </div>
       } @else {
         <p class="place-message" [class.place-message--error]="message() !== ''" aria-live="polite">
           @if (message()) {
             {{ message() }}
-          } @else if (missingZeros() > 0) {
-            Ci sono colonne vuote dopo la prima cifra: cosa ci va?
+          } @else if (step() === 'table') {
+            In quale colonna comincia il numero? Scrivi una colonna alla volta.
+          } @else if (step() === 'values') {
+            Ogni cifra vale di più quanto più sta a sinistra.
           } @else {
-            Tocca un cartellino e poi la sua colonna.
+            Leggi il numero in tabella fino alla colonna {{ read()?.place }}.
           }
         </p>
       }

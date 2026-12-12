@@ -32,7 +32,7 @@ export const routes: Routes = [
 	{ path: 'fattore-mancante', component: NumberRainComponent, title: 'Fattore mancante', data: { variant: 'missing' } },
 	{ path: 'griglia-a-buchi', component: HoleGridComponent, title: 'La griglia a buchi' },
 	{ path: 'battaglia-navale', component: BattleshipComponent, title: 'Battaglia navale' },
-	{ path: 'ricomponi-il-numero', component: PlaceValueComponent, title: 'Ricomponi il numero' },
+	{ path: 'scomponi-il-numero', component: PlaceValueComponent, title: 'Scomponi il numero' },
 	{ path: 'metti-in-fila', component: NumberOrderComponent, title: 'Metti in fila' },
 	{ path: 'equivalenze', component: EquivalencesComponent, title: 'Equivalenze' },
 	{ path: 'ripasso', component: ReviewComponent, title: 'Ripasso finale' },

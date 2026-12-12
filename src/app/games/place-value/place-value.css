@@ -156,3 +156,132 @@
 .place-stars__off {
   color: #ddd;
 }
+
+/* Scomponi il numero */
+.split-number {
+  margin: 0.25rem 0 0;
+  color: #2b3a67;
+  font-size: clamp(2.2rem, 9vw, 3rem);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.split-words {
+  margin-bottom: 0.75rem;
+}
+
+.split-step {
+  margin: 0 0 0.5rem;
+  color: #6a3fa0;
+  font-weight: 800;
+}
+
+.split-table {
+  margin-bottom: 1rem;
+}
+
+.split-cell {
+  display: grid;
+  place-items: center;
+  border-style: solid;
+  border-color: #ccd3e0;
+  cursor: default;
+}
+
+.split-cell--filled {
+  border-color: #a5d6a7;
+  background: #e3f4e4;
+}
+
+.split-cell--empty {
+  border-style: dashed;
+  background: #eef0f5;
+}
+
+.split-cell--current {
+  border: 3px solid #f9a825;
+  background: #fff8e1;
+}
+
+.split-cell--shake {
+  border-color: #c62828;
+  background: #fdecea;
+  animation: shake 0.4s ease;
+}
+
+.split-keypad__empty {
+  grid-column: span 2;
+  color: #555;
+  font-size: 1.1rem;
+}
+
+.split-sum {
+  margin: 0 0 0.75rem;
+  color: #2b3a67;
+  font-size: clamp(1.1rem, 4.5vw, 1.5rem);
+  font-weight: 700;
+}
+
+.split-sum__next {
+  color: #f9a825;
+}
+
+.split-question {
+  margin: 0 0 0.75rem;
+  font-size: 1.3rem;
+}
+
+.split-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+  max-width: 360px;
+  margin: 0 auto;
+}
+
+.split-option {
+  padding: 0.7rem 0.5rem;
+  border: 2px solid #ccd3e0;
+  border-radius: 10px;
+  background: #f8f9fc;
+  color: #222;
+  font-size: 1.3rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.split-option--shake {
+  border-color: #c62828;
+  background: #fdecea;
+  color: #c62828;
+  animation: shake 0.4s ease;
+}
+
+.split-read {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.3rem, 5vw, 1.8rem);
+  font-weight: 700;
+}
+
+.split-read__answer {
+  display: inline-block;
+  min-width: 3ch;
+  border-bottom: 3px solid #2b3a67;
+  color: #2b3a67;
+}
+
+.split-read__answer--shake {
+  border-color: #c62828;
+  color: #c62828;
+  animation: shake 0.4s ease;
+}
+
+.split-read__answer--solved {
+  border-color: #2e7d32;
+  color: #2e7d32;
+}
+
+.split-done {
+  color: #2e7d32;
+  font-size: 1.2rem;
+}

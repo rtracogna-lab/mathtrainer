@@ -42,9 +42,9 @@ export class GamesComponent {
     },
     {
       title: 'I numeri grandi',
-      subtitle: 'Fino a 999 999: ricomponi i numeri, mettili in fila e cambia unità!',
+      subtitle: 'Fino a 999 999: scomponi i numeri, mettili in fila e cambia unità!',
       games: [
-        { name: 'Ricomponi il numero', description: 'Metti in tabella le cifre in disordine: hk, dak, uk, h, da, u', symbol: '🧩', route: '/ricomponi-il-numero' },
+        { name: 'Scomponi il numero', description: 'Mettilo in tabella e trova quanto vale ogni cifra: 72 132 = 70 000 + 2 000 + …', symbol: '🔍', route: '/scomponi-il-numero' },
         { name: 'Metti in fila', description: 'Ordina dal maggiore al minore numeri che si somigliano', symbol: '>', route: '/metti-in-fila' },
         { name: 'Equivalenze', description: 'Cambia unità senza cambiare il numero: 25 h = 250 da', symbol: '=', route: '/equivalenze' },
       ],

@@ -1,43 +1,57 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Card, formatNumber, MoveResult, numberToWords, Place, PLACES, PlaceValueGame, ROUNDS } from './place-value.game';
+import { formatNumber, numberToWords, PLACES, PlaceValueGame, ReadQuestion, ROUNDS, Step } from './place-value.game';
 
 const SHAKE_MS = 400;
+const MAX_DIGITS = 6;
 
 type Phase = 'intro' | 'playing' | 'solved' | 'done';
 
-/** Il cartellino scelto: uno di quelli del numero oppure lo zero (che non finisce mai). */
-type Selection = number | 'zero' | null;
+/** Cosa trema dopo un errore: una colonna della tabella, una scelta o la risposta scritta. */
+type Shake = { kind: 'cell'; index: number } | { kind: 'option'; value: number } | { kind: 'read' } | null;
 
-const MESSAGES: Record<Exclude<MoveResult, 'ok' | 'taken'>, string> = {
-  'wrong-column': 'Non è la colonna giusta: guarda bene la sigla!',
-  'leading-zero': 'Gli zeri prima della prima cifra non si scrivono.',
+const STEP_TITLES: Record<Exclude<Step, 'done'>, string> = {
+  table: '1 · Scrivilo in tabella',
+  values: '2 · Quanto vale ogni cifra?',
+  read: '3 · Leggilo in un altro modo',
 };
 
 @Component({
   selector: 'app-place-value',
   imports: [RouterLink],
   templateUrl: './place-value.html',
-  styleUrls: ['../number-rain/number-rain.css', './place-value.css'],
+  styleUrls: ['../number-rain/number-rain.css', '../hole-grid/hole-grid.css', './place-value.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:keydown)': 'onKeydown($event)' },
 })
 export class PlaceValueComponent {
   protected readonly places = PLACES;
   protected readonly rounds = ROUNDS;
+  protected readonly format = formatNumber;
+  protected readonly keypad = [1, 2, 3, 4, 5, 6, 7, 8, 9];
   protected readonly phase = signal<Phase>('intro');
   protected readonly easy = signal(true);
-  protected readonly cards = signal<Card[]>([]);
-  protected readonly columns = signal<(number | null)[]>([]);
-  protected readonly selected = signal<Selection>(null);
-  protected readonly shaking = signal<Place | null>(null);
+  protected readonly step = signal<Step>('table');
+  protected readonly value = signal(0);
+  protected readonly digits = signal<(number | null)[]>([]);
+  protected readonly filled = signal(0);
+  protected readonly currentPart = signal<number | null>(null);
+  protected readonly foundValues = signal<number[]>([]);
+  protected readonly options = signal<number[]>([]);
+  protected readonly read = signal<ReadQuestion | null>(null);
+  protected readonly typed = signal('');
+  protected readonly shaking = signal<Shake>(null);
   protected readonly message = signal('');
-  protected readonly missingZeros = signal(0);
   protected readonly roundNumber = signal(0);
   protected readonly errors = signal(0);
-  protected readonly value = signal(0);
   protected readonly stars = computed(() => (this.errors() === 0 ? 3 : this.errors() <= 3 ? 2 : 1));
-  protected readonly formatted = computed(() => formatNumber(this.value()));
   protected readonly words = computed(() => numberToWords(this.value()));
+  protected readonly stepTitle = computed(() => {
+    const step = this.step();
+    return step === 'done' ? '' : STEP_TITLES[step];
+  });
+  /** La somma costruita finora: 70 000 + 2 000 + 100 ... */
+  protected readonly sum = computed(() => this.foundValues().map(formatNumber).join(' + '));
 
   private game = new PlaceValueGame();
   private shakeId: ReturnType<typeof setTimeout> | undefined;
@@ -60,63 +74,126 @@ export class PlaceValueComponent {
     }
   }
 
-  protected select(selection: Selection): void {
-    if (this.phase() === 'playing') {
-      this.selected.set(selection);
+  protected isShaking(kind: 'cell' | 'option' | 'read', key?: number): boolean {
+    const shake = this.shaking();
+    if (shake === null || shake.kind !== kind) {
+      return false;
+    }
+    return shake.kind === 'cell' ? shake.index === key : shake.kind === 'option' ? shake.value === key : true;
+  }
+
+  /** Tastierino della tabella: una cifra o "vuota". */
+  protected fill(digit: number | null): void {
+    if (this.phase() !== 'playing' || this.step() !== 'table') {
+      return;
+    }
+    const index = this.game.round.filled;
+    if (this.game.fillCell(digit)) {
+      this.advance();
+      return;
+    }
+    const expected = this.game.round.digits[index];
+    this.fail(
+      { kind: 'cell', index },
+      expected === null
+        ? 'Il numero non è ancora cominciato: questa colonna resta vuota.'
+        : digit === null
+          ? 'Qui c\'è già una cifra del numero: le colonne vuote stanno solo prima della prima cifra.'
+          : 'Non è la cifra giusta: guarda bene il numero.',
+    );
+  }
+
+  protected choose(value: number): void {
+    if (this.phase() !== 'playing' || this.step() !== 'values') {
+      return;
+    }
+    if (this.game.chooseValue(value)) {
+      this.advance();
+    } else {
+      this.fail({ kind: 'option', value }, 'Conta gli zeri: quante colonne ci sono dopo la cifra?');
     }
   }
 
-  /** Il numero da ricomporre, letto come sul libro: 5 uk 2 da 4 dak 3 h 6 u. */
-  protected label(card: Card): string {
-    return `${card.digit} ${card.place}`;
+  protected press(digit: number): void {
+    if (this.phase() === 'playing' && this.step() === 'read' && this.typed().length < MAX_DIGITS) {
+      this.typed.update((typed) => (typed === '0' ? String(digit) : typed + digit));
+    }
   }
 
-  protected drop(place: Place): void {
-    const selection = this.selected();
-    if (this.phase() !== 'playing' || selection === null) {
+  protected erase(): void {
+    if (this.phase() === 'playing' && this.step() === 'read') {
+      this.typed.update((typed) => typed.slice(0, -1));
+    }
+  }
+
+  protected confirm(): void {
+    if (this.phase() !== 'playing' || this.step() !== 'read' || this.typed() === '') {
       return;
     }
-    const result = selection === 'zero' ? this.game.placeZero(place) : this.game.placeCard(this.game.round.cards[selection], place);
-    if (result === 'taken') {
+    if (this.game.answerRead(Number(this.typed()))) {
+      this.advance();
+    } else {
+      this.typed.set('');
+      this.fail({ kind: 'read' }, 'Leggi il numero in tabella fino alla colonna richiesta.');
+    }
+  }
+
+  protected onKeydown(event: KeyboardEvent): void {
+    if (this.phase() !== 'playing') {
       return;
     }
-    if (result !== 'ok') {
-      this.message.set(MESSAGES[result]);
-      this.errors.set(this.game.errors);
-      this.shaking.set(place);
-      clearTimeout(this.shakeId);
-      this.shakeId = setTimeout(() => this.shaking.set(null), SHAKE_MS);
-      return;
+    const step = this.step();
+    if (/^\d$/.test(event.key)) {
+      if (step === 'table') {
+        this.fill(Number(event.key));
+      } else if (step === 'read') {
+        this.press(Number(event.key));
+      }
+    } else if (step === 'table' && (event.key === ' ' || event.key === '-')) {
+      event.preventDefault();
+      this.fill(null);
+    } else if (step === 'read' && event.key === 'Backspace') {
+      this.erase();
+    } else if (step === 'read' && event.key === 'Enter') {
+      event.preventDefault();
+      this.confirm();
     }
+  }
+
+  private fail(shake: Shake, message: string): void {
+    this.message.set(message);
+    this.errors.set(this.game.errors);
+    this.shaking.set(shake);
+    clearTimeout(this.shakeId);
+    this.shakeId = setTimeout(() => this.shaking.set(null), SHAKE_MS);
+  }
+
+  private advance(): void {
     this.message.set('');
+    this.shaking.set(null);
     this.sync();
     if (this.game.isRoundComplete) {
-      this.selected.set(null);
       this.phase.set('solved');
-    } else {
-      this.selected.set(this.firstFree());
     }
   }
 
   private beginRound(): void {
+    this.value.set(this.game.round.value);
+    this.digits.set([...this.game.round.digits]);
+    this.read.set(this.game.round.read);
+    this.roundNumber.set(this.game.roundNumber);
+    this.typed.set('');
     this.message.set('');
     this.shaking.set(null);
-    this.value.set(this.game.round.value);
-    this.roundNumber.set(this.game.roundNumber);
     this.sync();
-    this.selected.set(this.firstFree());
     this.phase.set('playing');
   }
 
-  /** Primo cartellino ancora da sistemare; quando sono finiti resta lo zero. */
-  private firstFree(): Selection {
-    const index = this.game.round.cards.findIndex((card) => !card.placed);
-    return index === -1 ? 'zero' : index;
-  }
-
   private sync(): void {
-    this.cards.set(this.game.round.cards.map((card) => ({ ...card })));
-    this.columns.set([...this.game.round.columns]);
-    this.missingZeros.set(this.game.round.cards.every((card) => card.placed) ? this.game.missingZeros.length : 0);
+    this.step.set(this.game.step);
+    this.filled.set(this.game.round.filled);
+    this.currentPart.set(this.game.currentPart);
+    this.foundValues.set(this.game.foundValues);
+    this.options.set([...this.game.round.options]);
   }
 }

@@ -2,7 +2,7 @@ import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PlaceValueComponent } from './place-value';
-import { Place, PlaceValueGame, PLACES, ROUNDS } from './place-value.game';
+import { digitValue, formatNumber, PlaceValueGame, ROUNDS } from './place-value.game';
 
 describe('PlaceValueComponent', () => {
   let fixture: ComponentFixture<PlaceValueComponent>;
@@ -36,18 +36,28 @@ describe('PlaceValueComponent', () => {
     return fixture.componentInstance['game'];
   }
 
-  function column(place: Place): Element {
-    return element().querySelectorAll('.place-table__cell')[PLACES.indexOf(place)];
+  function key(label: string): Element {
+    return Array.from(element().querySelectorAll('.keypad__key')).find((button) => button.textContent!.trim() === label)!;
+  }
+
+  function option(value: number): Element {
+    return Array.from(element().querySelectorAll('.split-option')).find((button) => button.textContent!.trim() === formatNumber(value))!;
+  }
+
+  function fillTable(game: PlaceValueGame): void {
+    game.round.digits.forEach((digit) => click(key(digit === null ? 'vuota' : String(digit))));
   }
 
   function solveRound(game: PlaceValueGame): void {
-    game.round.cards.forEach((card, index) => {
-      click(element().querySelectorAll('.place-card')[index]);
-      click(column(card.place));
-    });
-    for (const place of game.zeroPlaces) {
-      click(element().querySelector('.place-card--zero')!);
-      click(column(place));
+    fillTable(game);
+    while (game.currentPart !== null) {
+      const index = game.currentPart;
+      click(option(digitValue(game.round.digits[index]!, index)));
+    }
+    const read = game.round.read;
+    if (read) {
+      String(read.answer).split('').forEach((digit) => click(key(digit)));
+      click(key('OK'));
     }
   }
 
@@ -56,45 +66,34 @@ describe('PlaceValueComponent', () => {
     expect(element().querySelector('.place-table')).toBeNull();
   });
 
-  it('shows the shuffled cards and the six columns', () => {
+  it('shows the number and an empty table to fill', () => {
     const game = start();
-    const labels = Array.from(element().querySelectorAll('.place-card:not(.place-card--zero)')).map((card) => card.textContent!.replace(/\s+/g, ' ').trim());
-    expect(labels).toEqual(game.round.cards.map((card) => `${card.digit} ${card.place}`));
-    expect(element().querySelectorAll('.place-table__cell').length).toBe(6);
-    expect(element().querySelector('.place-card--selected')).toBe(element().querySelector('.place-card'));
+    expect(element().querySelector('.split-number')!.textContent).toBe(formatNumber(game.round.value));
+    expect(element().querySelectorAll('.split-cell').length).toBe(6);
+    expect(element().querySelector('.split-cell--current')).toBe(element().querySelector('.split-cell'));
   });
 
-  it('counts an error when a card goes in the wrong column', () => {
+  it('counts an error when a digit goes where the column should stay empty', () => {
     const game = start();
-    const card = game.round.cards[0];
-    click(column(PLACES.find((place) => place !== card.place)!));
+    const first = game.round.digits.findIndex((digit) => digit !== null);
+    click(key(first === 0 ? 'vuota' : String(game.round.digits[first])));
     expect(element().querySelector('.game-info')!.textContent).toContain('Errori: 1');
-    expect(element().querySelector('.place-table__cell--shake')).toBeTruthy();
+    expect(element().querySelector('.split-cell--shake')).toBeTruthy();
     expect(element().querySelector('.place-message--error')).toBeTruthy();
   });
 
-  it('writes the digit in its column and selects the next card', () => {
+  it('after the table asks the value of each digit and builds the sum', () => {
     const game = start();
-    const [first] = game.round.cards;
-    click(column(first.place));
-    expect(column(first.place).textContent!.trim()).toBe(String(first.digit));
-    expect(element().querySelectorAll('.place-card')[0].hasAttribute('disabled')).toBe(true);
-    expect(element().querySelector('.place-card--selected')).toBe(element().querySelectorAll('.place-card')[1]);
-  });
-
-  it('asks for the missing zeros, then shows the number in words', () => {
-    const game = start(true);
-    game.round.cards.forEach((card, index) => {
-      click(element().querySelectorAll('.place-card')[index]);
-      click(column(card.place));
-    });
-    expect(element().querySelector('.place-message')!.textContent).toContain('colonne vuote');
-    expect(element().querySelector('.place-card--zero')!.classList).toContain('place-card--selected');
-    for (const place of game.zeroPlaces) {
-      click(column(place));
+    fillTable(game);
+    expect(element().querySelector('.split-question')).toBeTruthy();
+    while (game.currentPart !== null) {
+      const index = game.currentPart;
+      click(option(digitValue(game.round.digits[index]!, index)));
     }
-    expect(element().querySelector('.place-solved__number')!.textContent).toBe(String(game.round.value).replace(/\B(?=(\d{3})+(?!\d))/g, ' '));
-    expect(element().querySelector('.place-solved__words')!.textContent!.length).toBeGreaterThan(0);
+    const sum = game.foundValues.map(formatNumber).join(' + ');
+    const text = (value: string) => value.replace(/\s+/g, '');
+    expect(text(element().querySelector('.split-sum')!.textContent!)).toBe(text(`${formatNumber(game.round.value)} = ${sum}`));
+    expect(element().querySelector('.split-done')).toBeTruthy();
   });
 
   it('shows three stars after all the numbers without mistakes', () => {
@@ -103,7 +102,7 @@ describe('PlaceValueComponent', () => {
       solveRound(game);
       click(element().querySelector('.place-solved .primary-button')!);
     }
-    expect(element().querySelector('h2')!.textContent).toContain('Numeri ricomposti');
+    expect(element().querySelector('h2')!.textContent).toContain('Numeri scomposti');
     expect(element().querySelectorAll('.place-stars__off').length).toBe(0);
   });
 });
