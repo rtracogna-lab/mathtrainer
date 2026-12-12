@@ -13,6 +13,7 @@ import { PlaceValueComponent } from './games/place-value/place-value';
 import { NumberOrderComponent } from './games/number-order/number-order';
 import { EquivalencesComponent } from './games/equivalences/equivalences';
 import { ReviewComponent } from './review/review';
+import { Login } from './login/login';
 
 export const routes: Routes = [
 	{ path: '', component: HomeComponent, title: 'Allenamento di matematica' },
@@ -36,5 +37,6 @@ export const routes: Routes = [
 	{ path: 'metti-in-fila', component: NumberOrderComponent, title: 'Metti in fila' },
 	{ path: 'equivalenze', component: EquivalencesComponent, title: 'Equivalenze' },
 	{ path: 'ripasso', component: ReviewComponent, title: 'Ripasso finale' },
+	{ path: 'login', component: Login, title: 'Accedi' },
 	{ path: '**', redirectTo: '' },
 ];

@@ -8,6 +8,10 @@
   padding: 1rem 1.5rem;
   background: #2b3a67;
   color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
 }
 
 .app-header__brand {
@@ -15,6 +19,22 @@
   text-decoration: none;
   font-size: 1.25rem;
   font-weight: 700;
+}
+
+.app-header__user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.app-header__link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .app-main {
