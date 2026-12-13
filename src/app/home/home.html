@@ -3,7 +3,7 @@
   <p class="home__subtitle">Pronto a fare un po' di matematica? Seleziona l'esercizio con cui vuoi allenarti oggi.</p>
 
   <div class="home__grid">
-    @for (skill of skills; track skill.route) {
+    @for (skill of visibleSkills; track skill.route) {
       <a class="skill-card" [class.skill-card--review]="skill.badge" [routerLink]="skill.route">
         @if (skill.badge) {
           <span class="skill-card__badge">{{ skill.badge }}</span>

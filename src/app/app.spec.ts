@@ -23,6 +23,7 @@ describe('App', () => {
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('h1')?.textContent).toContain('Scegli');
-    expect(compiled.querySelectorAll('.skill-card').length).toBe(6);
+    const links = Array.from(compiled.querySelectorAll('.skill-card')).map((card) => card.getAttribute('href'));
+    expect(links).toEqual(['/tabelline', '/giochi']);
   });
 });
