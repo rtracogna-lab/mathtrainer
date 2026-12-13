@@ -181,7 +181,32 @@ export class TablesComponent {
 			questions[index] = this.createStandardQuestion(true);
 		}
 
+		// Mai la stessa domanda due volte di fila: sembrerebbe che la risposta non sia stata presa.
+		for (let index = 1; index < questions.length; index += 1) {
+			if (this.isSame(questions[index], questions[index - 1])) {
+				questions[index] = this.createReplacement(questions[index], questions[index - 1], questions[index + 1]);
+			}
+		}
+
 		return questions;
+	}
+
+	/** Un'altra domanda dello stesso tipo (difficile o no, con o senza il 10), diversa dalle vicine. */
+	private createReplacement(original: Question, previous: Question, next: Question | undefined): Question {
+		const includeTen = original.first === 10 || original.second === 10;
+		let candidate: Question;
+		do {
+			candidate = this.createStandardQuestion(includeTen);
+		} while (
+			this.isSame(candidate, previous)
+			|| (next !== undefined && this.isSame(candidate, next))
+			|| this.isDifficult(candidate) !== this.isDifficult(original)
+		);
+		return candidate;
+	}
+
+	private isSame(a: Question, b: Question): boolean {
+		return a.first === b.first && a.second === b.second;
 	}
 
 	private createStandardQuestion(includeTen = false): Question {

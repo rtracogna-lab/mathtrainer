@@ -46,6 +46,14 @@ describe('TablesComponent', () => {
     expect(fixture.nativeElement.querySelector('.timer').textContent).toContain('2 s');
   });
 
+  it('never asks the same question twice in a row', () => {
+    const component = fixture.componentInstance as unknown as { createQuestionPool(): { first: number; second: number }[] };
+    for (let game = 0; game < 300; game += 1) {
+      const pool = component.createQuestionPool();
+      pool.slice(1).forEach((question, index) => expect(question).not.toEqual(pool[index]));
+    }
+  });
+
   it('keeps the same quiz until a numeric answer is confirmed with Enter', () => {
     chooseClassicMode();
     const question = fixture.nativeElement.querySelector('.question').textContent;
