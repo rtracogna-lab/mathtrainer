@@ -21,16 +21,16 @@ describe('GamesComponent', () => {
   it('lets the player choose between the games', () => {
     expect(links('.skill-card')).toEqual([
       '/tabelline', '/griglia-a-buchi', '/fattore-mancante', '/battaglia-navale', '/ripasso',
-      '/pioggia-di-numeri', '/amici-del-10', '/sottrazione-bersaglio', '/prodotto-bersaglio', '/caccia-ai-multipli', '/conta-gli-zeri', '/divisione-bersaglio', '/scomponi-il-numero', '/metti-in-fila', '/equivalenze',
+      '/scomponi-il-numero', '/metti-in-fila', '/equivalenze',
     ]);
   });
 
-  it('splits the other games into rain games and big-number games, each with its own subtitle', () => {
+  it('hides the rain games section but keeps the big-number games with their subtitle', () => {
     const titles = Array.from(fixture.nativeElement.querySelectorAll('h2.review-path__title') as NodeListOf<HTMLElement>).map((title) => title.textContent!.trim());
-    expect(titles).toEqual(['🧠 Percorso tabelline', 'Pioggia di numeri', 'I numeri grandi']);
+    expect(titles).toEqual(['🧠 Percorso tabelline', 'I numeri grandi']);
     const subtitles = Array.from(fixture.nativeElement.querySelectorAll('.home__subtitle') as NodeListOf<HTMLElement>).map((subtitle) => subtitle.textContent!);
-    expect(subtitles[0]).toContain('tocchino terra');
-    expect(subtitles[1]).toContain('999 999');
+    expect(subtitles).toHaveLength(1);
+    expect(subtitles[0]).toContain('999 999');
   });
 
   it('highlights the games of the review path and which ones are done', () => {

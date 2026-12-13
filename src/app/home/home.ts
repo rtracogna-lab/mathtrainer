@@ -29,7 +29,7 @@ export class HomeComponent implements AfterViewInit {
     { name: 'Sottrazione', description: 'Scopri quanto rimane', symbol: '-', route: '/sottrazione' },
     { name: 'Moltiplicazione', description: 'Raggruppa e calcola', symbol: '·', route: '/moltiplicazione' },
     { name: 'Divisione', description: 'Distribuisci in parti uguali', symbol: '÷', route: '/divisione' },
-    { name: 'Giochi', description: 'Il percorso tabelline con Battaglia navale e Ripasso finale, Pioggia di numeri, i giochi con il bersaglio e i numeri grandi', symbol: '🎮', route: '/giochi' },
+    { name: 'Giochi', description: 'Il percorso tabelline con Battaglia navale e Ripasso finale e i giochi sui numeri grandi', symbol: '🎮', route: '/giochi' },
   ];
 
   /** All'apertura dell'app chiede utente e password, una volta sola: si può anche giocare senza. */

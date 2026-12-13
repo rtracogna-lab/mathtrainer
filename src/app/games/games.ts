@@ -13,6 +13,8 @@ type GameGroup = {
   title: string;
   subtitle: string;
   games: Game[];
+  /** Sezione nascosta dall'elenco: i giochi e le loro pagine restano. */
+  hidden?: boolean;
 };
 
 @Component({
@@ -29,6 +31,7 @@ export class GamesComponent {
   protected readonly groups: GameGroup[] = [
     {
       title: 'Pioggia di numeri',
+      hidden: true,
       subtitle: 'Prendi i numeri prima che tocchino terra!',
       games: [
         { name: 'Pioggia di numeri', description: 'Abbina numeri da 1 a 99 che fanno 10, 20, 30…', symbol: '10', route: '/pioggia-di-numeri' },
@@ -50,4 +53,5 @@ export class GamesComponent {
       ],
     },
   ];
+  protected readonly visibleGroups = this.groups.filter((group) => !group.hidden);
 }

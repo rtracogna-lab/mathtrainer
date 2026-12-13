@@ -25,7 +25,7 @@
     </div>
   </section>
 
-  @for (group of groups; track group.title) {
+  @for (group of visibleGroups; track group.title) {
     <h2 class="review-path__title">{{ group.title }}</h2>
     <p class="home__subtitle">{{ group.subtitle }}</p>
     <div class="home__grid">
